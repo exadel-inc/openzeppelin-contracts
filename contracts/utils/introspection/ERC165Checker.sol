@@ -11,6 +11,13 @@ import {IERC165} from "./IERC165.sol";
  * Note that these functions return the actual result of the query: they do not
  * `revert` if an interface is not supported. It is up to the caller to decide
  * what to do in these cases.
+ *
+ * WARNING: Each query forwards at most 30,000 gas to `supportsInterface`, as allowed by ERC-165, but does not
+ * guarantee that this amount is available. Because of the 63/64 rule of
+ * https://eips.ethereum.org/EIPS/eip-150[EIP-150], a caller with insufficient remaining gas may forward less,
+ * causing the queried contract to run out of gas. Such a failed query is reported as non-support (`false`)
+ * while the calling transaction can still succeed. Callers relying on these results should ensure enough gas
+ * is available (at least ~30,000 * 64/63 plus overhead per query).
  */
 library ERC165Checker {
     // As per the ERC-165 spec, no interface should ever match 0xffffffff
@@ -122,6 +129,9 @@ library ERC165Checker {
      *
      * * `success`: true if the call didn't revert, false if it did
      * * `supported`: true if the returned data indicating the interface is supported
+     *
+     * NOTE: The static call forwards at most 30,000 gas. If less gas is available, EIP-150 caps the forwarded
+     * amount to 63/64 of the remaining gas, and an out-of-gas failure is indistinguishable from a revert.
      */
     function _trySupportsInterface(
         address account,
