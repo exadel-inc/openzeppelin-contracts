@@ -25,6 +25,11 @@ import {IERC20} from "./IERC20.sol";
  * instead returning `false` on failure. This behavior is nonetheless
  * conventional and does not conflict with the expectations of ERC-20
  * applications.
+ *
+ * NOTE: As required by ERC-20, callers MUST handle `false` returned by {transfer}, {transferFrom} and
+ * {approve}. Even though this implementation never returns `false`, other ERC-20 tokens (and contracts
+ * derived from this one) may. Do not assume these functions always return `true`; use {SafeERC20} when
+ * interacting with arbitrary tokens.
  */
 abstract contract ERC20 is Context, IERC20, IERC20Metadata, IERC20Errors {
     mapping(address account => uint256) private _balances;
