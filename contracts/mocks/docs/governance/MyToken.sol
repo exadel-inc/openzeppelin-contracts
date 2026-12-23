@@ -7,7 +7,9 @@ import {ERC20Votes} from "../../../token/ERC20/extensions/ERC20Votes.sol";
 import {Nonces} from "../../../utils/Nonces.sol";
 
 contract MyToken is ERC20, ERC20Permit, ERC20Votes {
-    constructor() ERC20("MyToken", "MTK") ERC20Permit("MyToken") {}
+    constructor() ERC20("MyToken", "MTK") ERC20Permit("MyToken") {
+        _mint(msg.sender, 1_000_000 * 10 ** decimals());
+    }
 
     // The functions below are overrides required by Solidity.
 
