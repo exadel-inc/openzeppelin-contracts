@@ -43,9 +43,9 @@ library ECDSA {
      * this function rejects them by requiring the `s` value to be in the lower
      * half order, and the `v` value to be either 27 or 28.
      *
-     * NOTE: This function only supports 65-byte signatures. ERC-2098 short signatures are rejected. This restriction
-     * is DEPRECATED and will be removed in v6.0. Developers SHOULD NOT use signatures as unique identifiers; use hash
-     * invalidation or nonces for replay protection.
+     * NOTE: This function supports both 65-byte signatures and 64-byte ERC-2098 short signatures. As a consequence,
+     * a given signature can be encoded in two different ways. Developers SHOULD NOT use signatures as unique
+     * identifiers; use hash invalidation or nonces for replay protection.
      *
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
      * verification to be secure: it is possible to craft signatures that
@@ -74,6 +74,16 @@ library ECDSA {
                 v := byte(0, mload(add(signature, 0x60)))
             }
             return tryRecover(hash, v, r, s);
+        } else if (signature.length == 64) {
+            bytes32 r;
+            bytes32 vs;
+            // ecrecover takes the signature parameters, and the only way to get them
+            // currently is to use assembly.
+            assembly ("memory-safe") {
+                r := mload(add(signature, 0x20))
+                vs := mload(add(signature, 0x40))
+            }
+            return tryRecover(hash, r, vs);
         } else {
             return (address(0), RecoverError.InvalidSignatureLength, bytes32(signature.length));
         }
@@ -98,6 +108,16 @@ library ECDSA {
                 v := byte(0, calldataload(add(signature.offset, 0x40)))
             }
             return tryRecover(hash, v, r, s);
+        } else if (signature.length == 64) {
+            bytes32 r;
+            bytes32 vs;
+            // ecrecover takes the signature parameters, calldata slices would work here, but are
+            // significantly more expensive (length check) than using calldataload in assembly.
+            assembly ("memory-safe") {
+                r := calldataload(signature.offset)
+                vs := calldataload(add(signature.offset, 0x20))
+            }
+            return tryRecover(hash, r, vs);
         } else {
             return (address(0), RecoverError.InvalidSignatureLength, bytes32(signature.length));
         }
@@ -111,9 +131,9 @@ library ECDSA {
      * this function rejects them by requiring the `s` value to be in the lower
      * half order, and the `v` value to be either 27 or 28.
      *
-     * NOTE: This function only supports 65-byte signatures. ERC-2098 short signatures are rejected. This restriction
-     * is DEPRECATED and will be removed in v6.0. Developers SHOULD NOT use signatures as unique identifiers; use hash
-     * invalidation or nonces for replay protection.
+     * NOTE: This function supports both 65-byte signatures and 64-byte ERC-2098 short signatures. As a consequence,
+     * a given signature can be encoded in two different ways. Developers SHOULD NOT use signatures as unique
+     * identifiers; use hash invalidation or nonces for replay protection.
      *
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
      * verification to be secure: it is possible to craft signatures that

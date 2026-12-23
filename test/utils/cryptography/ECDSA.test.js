@@ -152,17 +152,13 @@ describe('ECDSA', function () {
         }
       });
 
-      it('rejects short EIP2098 format', async function () {
+      it('works with short EIP2098 format', async function () {
         const v = '0x1b'; // 27 = 1b.
         const signature = ethers.concat([signatureWithoutV, v]);
 
         const { compactSerialized } = ethers.Signature.from(signature);
-        await expect(this.mock.$recover(TEST_MESSAGE, compactSerialized))
-          .to.be.revertedWithCustomError(this.mock, 'ECDSAInvalidSignatureLength')
-          .withArgs(64);
-        await expect(this.mock.$recoverCalldata(TEST_MESSAGE, compactSerialized))
-          .to.be.revertedWithCustomError(this.mock, 'ECDSAInvalidSignatureLength')
-          .withArgs(64);
+        await expect(this.mock.$recover(TEST_MESSAGE, compactSerialized)).to.eventually.equal(signer);
+        await expect(this.mock.$recoverCalldata(TEST_MESSAGE, compactSerialized)).to.eventually.equal(signer);
       });
     });
 
@@ -223,17 +219,13 @@ describe('ECDSA', function () {
         }
       });
 
-      it('rejects short EIP2098 format', async function () {
-        const v = '0x1b'; // 28 = 1b.
+      it('works with short EIP2098 format', async function () {
+        const v = '0x1c'; // 28 = 1c.
         const signature = ethers.concat([signatureWithoutV, v]);
 
         const { compactSerialized } = ethers.Signature.from(signature);
-        await expect(this.mock.$recover(TEST_MESSAGE, compactSerialized))
-          .to.be.revertedWithCustomError(this.mock, 'ECDSAInvalidSignatureLength')
-          .withArgs(64);
-        await expect(this.mock.$recoverCalldata(TEST_MESSAGE, compactSerialized))
-          .to.be.revertedWithCustomError(this.mock, 'ECDSAInvalidSignatureLength')
-          .withArgs(64);
+        await expect(this.mock.$recover(TEST_MESSAGE, compactSerialized)).to.eventually.equal(signer);
+        await expect(this.mock.$recoverCalldata(TEST_MESSAGE, compactSerialized)).to.eventually.equal(signer);
       });
     });
 
