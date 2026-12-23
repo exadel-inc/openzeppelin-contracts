@@ -103,6 +103,9 @@ jobs:
 
   coverage:
     runs-on: ubuntu-latest
+    env:
+      # A step `if` cannot read `secrets`, so the upload step tests this copy of it.
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -112,8 +115,7 @@ jobs:
       - name: Run coverage
         run: npm run coverage
       - uses: codecov/codecov-action@v7
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        if: ${{ env.CODECOV_TOKEN != '' }}
 
   harnesses:
     runs-on: ubuntu-latest
