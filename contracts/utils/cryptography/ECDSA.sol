@@ -48,10 +48,14 @@ library ECDSA {
      * invalidation or nonces for replay protection.
      *
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
-     * verification to be secure: it is possible to craft signatures that
-     * recover to arbitrary addresses for non-hashed data. A safe way to ensure
-     * this is by receiving a hash of the original message (which may otherwise
-     * be too long), and then calling {MessageHashUtils-toEthSignedMessageHash} on it.
+     * verification to be secure. Given any valid `hash` and signature pair for an
+     * address, it is possible to craft new pairs that recover to the same address,
+     * where the new `hash` is effectively random and cannot be chosen. Finding a
+     * message whose hash matches such a value is infeasible, but if `hash` is
+     * interpreted directly as data (without hashing), the random value may still
+     * be accepted as a meaningful message. A safe way to ensure this is by receiving
+     * a hash of the original message (which may otherwise be too long), and then
+     * calling {MessageHashUtils-toEthSignedMessageHash} on it.
      *
      * Documentation for signature generation:
      *
@@ -116,10 +120,14 @@ library ECDSA {
      * invalidation or nonces for replay protection.
      *
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
-     * verification to be secure: it is possible to craft signatures that
-     * recover to arbitrary addresses for non-hashed data. A safe way to ensure
-     * this is by receiving a hash of the original message (which may otherwise
-     * be too long), and then calling {MessageHashUtils-toEthSignedMessageHash} on it.
+     * verification to be secure. Given any valid `hash` and signature pair for an
+     * address, it is possible to craft new pairs that recover to the same address,
+     * where the new `hash` is effectively random and cannot be chosen. Finding a
+     * message whose hash matches such a value is infeasible, but if `hash` is
+     * interpreted directly as data (without hashing), the random value may still
+     * be accepted as a meaningful message. A safe way to ensure this is by receiving
+     * a hash of the original message (which may otherwise be too long), and then
+     * calling {MessageHashUtils-toEthSignedMessageHash} on it.
      */
     function recover(bytes32 hash, bytes memory signature) internal pure returns (address) {
         (address recovered, RecoverError err, bytes32 errorArg) = tryRecover(hash, signature);
